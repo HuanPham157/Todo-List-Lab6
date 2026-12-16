@@ -34,6 +34,25 @@ it('deletes a task from the list', async () => {
   expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
 })
 
+it('filters tasks by active and completed status', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const input = screen.getByLabelText('Tên công việc')
+  await user.type(input, 'Việc đang làm')
+  await user.click(screen.getByRole('button', { name: /Thêm/ }))
+  await user.type(input, 'Việc đã xong')
+  await user.click(screen.getByRole('button', { name: /Thêm/ }))
+  await user.click(screen.getByRole('checkbox', { name: 'Việc đã xong' }))
+
+  await user.click(screen.getByRole('button', { name: 'Chưa xong' }))
+  expect(screen.getByText('Việc đang làm')).toBeInTheDocument()
+  expect(screen.queryByText('Việc đã xong')).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Đã xong' }))
+  expect(screen.getByText('Việc đã xong')).toBeInTheDocument()
+  expect(screen.queryByText('Việc đang làm')).not.toBeInTheDocument()
+})
+
 it('shows an error and does not add a blank task', async () => {
   const user = userEvent.setup()
   render(<App />)

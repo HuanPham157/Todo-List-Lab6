@@ -67,6 +67,11 @@ h1 span { color: var(--blue); }
 .input-meta { min-height: 28px; display: flex; justify-content: space-between; align-items: center; padding: 0 3px; color: #98a5b6; font-size: 10px; }
 .input-meta p { margin: 0; }
 .form-error { color: #bd3232; }
+.list-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid #eef1f6; }
+.filter-tabs { display: flex; gap: 4px; }
+.filter-button { border: 0; padding: 8px 12px; border-radius: 8px; background: transparent; color: #718198; font-size: 11px; font-weight: 500; }
+.filter-button:hover { background: #f3f6fb; color: #264368; }
+.filter-button.is-active { color: #1c55ce; background: #edf3ff; font-weight: 600; }
 .task-list { list-style: none; margin: 0; padding: 0; }
 .task-row { display: flex; align-items: center; gap: 13px; min-height: 60px; border-top: 1px solid #eff2f7; }
 .task-checkbox { appearance: none; flex: 0 0 19px; width: 19px; height: 19px; margin: 0; border: 1.5px solid #c5d0df; border-radius: 6px; background: white; cursor: pointer; }
@@ -101,4 +106,5 @@ h1 span { color: var(--blue); }
   .add-form { gap: 7px; }
   .add-form input { height: 45px; padding: 0 11px; font-size: 12px; }
   .add-button { height: 45px; min-width: 82px; padding: 0 10px; font-size: 12px; }
+  .filter-button { padding: 8px 9px; font-size: 10px; }
 }
