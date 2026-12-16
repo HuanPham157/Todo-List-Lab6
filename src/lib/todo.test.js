@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createTask, loadTasks, saveTasks } from './todo.js'
+import {
+  countRemaining,
+  createTask,
+  loadTasks,
+  removeTask,
+  saveTasks,
+  toggleTask,
+} from './todo.js'
 
 describe('createTask', () => {
   it('trims whitespace around a valid title', () => {
@@ -30,5 +37,26 @@ describe('task storage', () => {
     const tasks = [{ id: '1', title: 'Ôn bài', completed: false }]
     saveTasks(tasks)
     expect(loadTasks()).toEqual(tasks)
+  })
+})
+
+describe('task completion and removal', () => {
+  const tasks = [
+    { id: '1', title: 'Ôn bài', completed: false },
+    { id: '2', title: 'Đọc sách', completed: true },
+  ]
+
+  it('toggles completion without mutating the input list', () => {
+    expect(toggleTask(tasks, '1')[0].completed).toBe(true)
+    expect(tasks[0].completed).toBe(false)
+  })
+
+  it('removes only the task with the matching id', () => {
+    expect(removeTask(tasks, '1')).toEqual([tasks[1]])
+  })
+
+  it('counts only unfinished tasks, including an empty list', () => {
+    expect(countRemaining(tasks)).toBe(1)
+    expect(countRemaining([])).toBe(0)
   })
 })

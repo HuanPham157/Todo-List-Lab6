@@ -15,6 +15,25 @@ it('adds a valid task and updates the task count', async () => {
   expect(screen.getByText('Còn 1 việc')).toBeInTheDocument()
 })
 
+it('marks a task complete and updates the remaining count', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.type(screen.getByLabelText('Tên công việc'), 'Ôn bài')
+  await user.click(screen.getByRole('button', { name: /Thêm/ }))
+  await user.click(screen.getByRole('checkbox', { name: 'Ôn bài' }))
+  expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
+})
+
+it('deletes a task from the list', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.type(screen.getByLabelText('Tên công việc'), 'Đọc sách')
+  await user.click(screen.getByRole('button', { name: /Thêm/ }))
+  await user.click(screen.getByRole('button', { name: 'Xóa Đọc sách' }))
+  expect(screen.queryByText('Đọc sách')).not.toBeInTheDocument()
+  expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
+})
+
 it('shows an error and does not add a blank task', async () => {
   const user = userEvent.setup()
   render(<App />)
