@@ -1,9 +1,34 @@
-import { render, screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, expect, it } from 'vitest'
 import App from './App.jsx'
 
-it('shows the Todo app heading and starter state', () => {
+beforeEach(() => localStorage.clear())
+afterEach(() => cleanup())
+
+it('adds a valid task and updates the task count', async () => {
+  const user = userEvent.setup()
   render(<App />)
-  expect(screen.getByRole('heading', { name: /Tiến bộ mỗi ngày/ })).toBeInTheDocument()
-  expect(screen.getByText('Sẵn sàng cho việc đầu tiên?')).toBeInTheDocument()
+  await user.type(screen.getByLabelText('Tên công việc'), 'Mua sữa')
+  await user.click(screen.getByRole('button', { name: /Thêm/ }))
+  expect(screen.getByText('Mua sữa')).toBeInTheDocument()
+  expect(screen.getByText('Còn 1 việc')).toBeInTheDocument()
+})
+
+it('shows an error and does not add a blank task', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.type(screen.getByLabelText('Tên công việc'), '   ')
+  await user.click(screen.getByRole('button', { name: /Thêm/ }))
+  expect(screen.getByRole('alert')).toHaveTextContent('1 đến 100 ký tự')
+  expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
+})
+
+it('rejects a title longer than 100 characters', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.type(screen.getByLabelText('Tên công việc'), 'x'.repeat(101))
+  await user.click(screen.getByRole('button', { name: /Thêm/ }))
+  expect(screen.getByRole('alert')).toHaveTextContent('1 đến 100 ký tự')
+  expect(screen.queryByText('x'.repeat(101))).not.toBeInTheDocument()
 })

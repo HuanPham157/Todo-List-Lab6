@@ -1,0 +1,18 @@
+export const STORAGE_KEY = 'todos'
+
+export function createTask(title, id) {
+  const normalizedTitle = title.trim()
+  if (normalizedTitle.length < 1 || normalizedTitle.length > 100) {
+    throw new Error('Tên công việc phải dài từ 1 đến 100 ký tự.')
+  }
+
+  return { id, title: normalizedTitle, completed: false }
+}
+
+export function loadTasks() {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+}
+
+export function saveTasks(tasks) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
+}
