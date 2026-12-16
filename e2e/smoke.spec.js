@@ -23,3 +23,15 @@ test('shows validation feedback for a title over 100 characters', async ({ page 
   await page.getByRole('button', { name: /Thêm/ }).click()
   await expect(page.getByRole('alert')).toContainText('1 đến 100 ký tự')
 })
+
+test('completes and deletes tasks in the browser', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByLabel('Tên công việc').fill('Nộp bài')
+  await page.getByRole('button', { name: /Thêm/ }).click()
+  await page.getByRole('checkbox', { name: 'Nộp bài' }).check()
+  await expect(page.getByText('Còn 0 việc', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Xóa Nộp bài' }).click()
+  await expect(page.getByText('Nộp bài')).not.toBeVisible()
+})

@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { createTask, loadTasks, saveTasks } from './lib/todo.js'
+import {
+  countRemaining,
+  createTask,
+  loadTasks,
+  removeTask,
+  saveTasks,
+  toggleTask,
+} from './lib/todo.js'
 
 function createId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
@@ -9,19 +16,31 @@ export default function App() {
   const [tasks, setTasks] = useState(loadTasks)
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
+  const remaining = countRemaining(tasks)
+
+  function updateTasks(nextTasks) {
+    setTasks(nextTasks)
+    saveTasks(nextTasks)
+  }
 
   function handleAdd(event) {
     event.preventDefault()
     try {
       const task = createTask(title, createId())
-      const nextTasks = [...tasks, task]
-      setTasks(nextTasks)
-      saveTasks(nextTasks)
+      updateTasks([...tasks, task])
       setTitle('')
       setError('')
     } catch (validationError) {
       setError(validationError.message)
     }
+  }
+
+  function handleToggle(task) {
+    updateTasks(toggleTask(tasks, task.id))
+  }
+
+  function handleDelete(task) {
+    updateTasks(removeTask(tasks, task.id))
   }
 
   return (
@@ -50,7 +69,9 @@ export default function App() {
               <p className="section-kicker">HÔM NAY</p>
               <h2>Danh sách công việc</h2>
             </div>
-            <span className="progress-badge">{tasks.length} VIỆC</span>
+            <span className="progress-badge">
+              {tasks.length - remaining}/{tasks.length} ĐÃ XONG
+            </span>
           </div>
 
           <form className="add-form" onSubmit={handleAdd} noValidate>
@@ -79,8 +100,24 @@ export default function App() {
 
           <ul className="task-list">
             {tasks.map((task) => (
-              <li className="task-row" key={task.id}>
+              <li className={`task-row${task.completed ? ' is-complete' : ''}`} key={task.id}>
+                <input
+                  className="task-checkbox"
+                  type="checkbox"
+                  checked={task.completed}
+                  aria-label={task.title}
+                  onChange={() => handleToggle(task)}
+                />
                 <span className="task-title">{task.title}</span>
+                {task.completed && <span className="done-tag">Đã xong</span>}
+                <button
+                  className="delete-button"
+                  type="button"
+                  aria-label={`Xóa ${task.title}`}
+                  onClick={() => handleDelete(task)}
+                >
+                  Xóa
+                </button>
               </li>
             ))}
             {tasks.length === 0 && (
@@ -93,7 +130,7 @@ export default function App() {
           </ul>
           <footer className="list-footer">
             <span><span className="footer-sparkle" aria-hidden="true">✦</span> Tiến độ nhỏ tạo nên khác biệt lớn.</span>
-            <span className="remaining-count">Còn {tasks.length} việc</span>
+            <span className="remaining-count">Còn {remaining} việc</span>
           </footer>
         </section>
         <p className="privacy-note"><span aria-hidden="true">▣</span> Danh sách được lưu riêng trên thiết bị của bạn.</p>

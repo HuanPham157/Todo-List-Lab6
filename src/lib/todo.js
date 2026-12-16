@@ -16,3 +16,17 @@ export function loadTasks() {
 export function saveTasks(tasks) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
 }
+
+export function toggleTask(tasks, id) {
+  return tasks.map((task) =>
+    task.id === id ? { ...task, completed: !task.completed } : task,
+  )
+}
+
+export function removeTask(tasks, id) {
+  return tasks.filter((task) => task.id !== id)
+}
+
+export function countRemaining(tasks) {
+  return tasks.filter((task) => !task.completed).length
+}
