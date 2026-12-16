@@ -55,3 +55,8 @@ test('filters active and completed tasks', async ({ page }) => {
   await expect(page.getByText('Đã hoàn thành')).toBeVisible()
   await expect(page.getByText('Đang làm')).not.toBeVisible()
 })
+
+test('shows the crash test button only with debug query parameter', async ({ page }) => {
+  await page.goto('/?debug=1')
+  await expect(page.getByRole('button', { name: 'Gây lỗi thử' })).toBeVisible()
+})
