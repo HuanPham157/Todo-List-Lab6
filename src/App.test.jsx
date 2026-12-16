@@ -4,7 +4,10 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import App from './App.jsx'
 
 beforeEach(() => localStorage.clear())
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  window.history.replaceState({}, '', '/')
+})
 
 it('adds a valid task and updates the task count', async () => {
   const user = userEvent.setup()
@@ -51,6 +54,12 @@ it('filters tasks by active and completed status', async () => {
   await user.click(screen.getByRole('button', { name: 'Đã xong' }))
   expect(screen.getByText('Việc đã xong')).toBeInTheDocument()
   expect(screen.queryByText('Việc đang làm')).not.toBeInTheDocument()
+})
+
+it('shows the test crash button only in debug mode', () => {
+  window.history.replaceState({}, '', '/?debug=1')
+  render(<App />)
+  expect(screen.getByRole('button', { name: 'Gây lỗi thử' })).toBeInTheDocument()
 })
 
 it('shows an error and does not add a blank task', async () => {
