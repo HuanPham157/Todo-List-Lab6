@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   countRemaining,
   createTask,
+  filterTasks,
   loadTasks,
   removeTask,
   saveTasks,
@@ -16,7 +17,9 @@ export default function App() {
   const [tasks, setTasks] = useState(loadTasks)
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
+  const [filter, setFilter] = useState('all')
   const remaining = countRemaining(tasks)
+  const visibleTasks = filterTasks(tasks, filter)
 
   function updateTasks(nextTasks) {
     setTasks(nextTasks)
@@ -41,6 +44,10 @@ export default function App() {
 
   function handleDelete(task) {
     updateTasks(removeTask(tasks, task.id))
+  }
+
+  function handleFilter(nextFilter) {
+    setFilter(nextFilter)
   }
 
   return (
@@ -98,8 +105,28 @@ export default function App() {
             <span>{title.trim().length}/100</span>
           </div>
 
+          <div className="list-toolbar">
+            <div className="filter-tabs" role="group" aria-label="Lọc công việc">
+              {[
+                { id: 'all', label: 'Tất cả' },
+                { id: 'active', label: 'Chưa xong' },
+                { id: 'done', label: 'Đã xong' },
+              ].map((item) => (
+                <button
+                  className={`filter-button${filter === item.id ? ' is-active' : ''}`}
+                  key={item.id}
+                  type="button"
+                  aria-pressed={filter === item.id}
+                  onClick={() => handleFilter(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <ul className="task-list">
-            {tasks.map((task) => (
+            {visibleTasks.map((task) => (
               <li className={`task-row${task.completed ? ' is-complete' : ''}`} key={task.id}>
                 <input
                   className="task-checkbox"
@@ -120,11 +147,19 @@ export default function App() {
                 </button>
               </li>
             ))}
-            {tasks.length === 0 && (
+            {visibleTasks.length === 0 && (
               <li className="empty-state">
                 <span className="empty-icon" aria-hidden="true">✦</span>
-                <strong>Sẵn sàng cho việc đầu tiên?</strong>
-                <span>Thêm một công việc để bắt đầu kế hoạch học tập của bạn.</span>
+                <strong>
+                  {tasks.length === 0
+                    ? 'Sẵn sàng cho việc đầu tiên?'
+                    : 'Không có công việc nào trong mục này'}
+                </strong>
+                <span>
+                  {tasks.length === 0
+                    ? 'Thêm một công việc để bắt đầu kế hoạch học tập của bạn.'
+                    : 'Thử đổi bộ lọc để xem danh sách khác.'}
+                </span>
               </li>
             )}
           </ul>

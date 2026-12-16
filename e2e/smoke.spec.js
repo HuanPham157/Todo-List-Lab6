@@ -35,3 +35,23 @@ test('completes and deletes tasks in the browser', async ({ page }) => {
   await page.getByRole('button', { name: 'Xóa Nộp bài' }).click()
   await expect(page.getByText('Nộp bài')).not.toBeVisible()
 })
+
+test('filters active and completed tasks', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  const input = page.getByLabel('Tên công việc')
+  await input.fill('Đang làm')
+  await page.getByRole('button', { name: /Thêm/ }).click()
+  await input.fill('Đã hoàn thành')
+  await page.getByRole('button', { name: /Thêm/ }).click()
+  await page.getByRole('checkbox', { name: 'Đã hoàn thành' }).check()
+
+  await page.getByRole('button', { name: 'Chưa xong' }).click()
+  await expect(page.getByText('Đang làm')).toBeVisible()
+  await expect(page.getByText('Đã hoàn thành')).not.toBeVisible()
+
+  await page.getByRole('button', { name: 'Đã xong' }).click()
+  await expect(page.getByText('Đã hoàn thành')).toBeVisible()
+  await expect(page.getByText('Đang làm')).not.toBeVisible()
+})

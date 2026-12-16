@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   countRemaining,
   createTask,
+  filterTasks,
   loadTasks,
   removeTask,
   saveTasks,
@@ -58,5 +59,11 @@ describe('task completion and removal', () => {
   it('counts only unfinished tasks, including an empty list', () => {
     expect(countRemaining(tasks)).toBe(1)
     expect(countRemaining([])).toBe(0)
+  })
+
+  it('filters all, active, and completed tasks', () => {
+    expect(filterTasks(tasks, 'all')).toHaveLength(2)
+    expect(filterTasks(tasks, 'active')).toEqual([tasks[0]])
+    expect(filterTasks(tasks, 'done')).toEqual([tasks[1]])
   })
 })
